@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eternal Love | Premium Edition</title>
+    <style>
+        /* --- PREMIUM FONTS & DESIGN --- */
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,700;1,400&family=Poppins:wght@300;400;600&display=swap');
+        @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
+
+        :root {
+            --primary: #ff4d6d;
+            --dark-luxury: #0a0a0a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --bg-gradient: radial-gradient(circle at center, #1a0508 0%, #000 100%);
+            --text-color: #fff;
+        }
+
+        /* --- LIGHT THEME --- */
+        [data-theme="light"] {
+            --dark-luxury: #fff0f3;
+            --glass: rgba(255, 255, 255, 0.8);
+            --border: rgba(255, 77, 109, 0.2);
+            --bg-gradient: radial-gradient(circle at center, #fff0f3 0%, #ffccd5 100%);
+            --text-color: #590d22;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        
+        body { 
+            background: var(--dark-luxury); 
+            color: var(--text-color); 
+            overflow-x: hidden; 
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+            transition: 0.5s ease;
+        }
+
+        /* --- STYLISH THEME ICON (TOP RIGHT) --- */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .theme-toggle:hover { transform: rotate(15deg) scale(1.1); }
+
+        #bg-elements { 
+            position: fixed; inset: 0; z-index: -1; 
+            background: var(--bg-gradient);
+        }
+
+        .floating {
+            position: absolute; pointer-events: none;
+            animation: floatAnim var(--duration) linear infinite;
+            filter: drop-shadow(0 0 10px var(--primary));
+            opacity: 0.4;
+        }
+
+        @keyframes floatAnim {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.5); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* --- LOGIN OVERLAY --- */
+        #login-overlay { 
+            position: fixed; inset: 0; 
+            background: url('https://images.unsplash.com/photo-1518131394553-c3fd021aa41b?q=80&w=2000') center/cover;
+            display: flex; justify-content: center; align-items: center; z-index: 2000;
+        }
+
+        #login-overlay::after {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px);
+        }
+
+        .login-card { 
+            position: relative; z-index: 2001;
+            background: var(--glass); padding: 40px; border-radius: 30px; 
+            backdrop-filter: blur(20px); border: 1px solid var(--border);
+            width: 90%; max-width: 400px; text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            color: #fff;
+        }
+
+        .main-heart i { font-size: 3.5rem; color: var(--primary); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .login-card h2 { font-family: 'Playfair Display', serif; margin: 20px 0; letter-spacing: 2px; }
+
+        .input-group { position: relative; margin-bottom: 20px; text-align: left; }
+        .input-group input { 
+            width: 100%; padding: 15px 20px; border-radius: 12px; 
+            border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+            color: #fff; font-size: 1rem; transition: 0.3s;
+        }
+
+        .toggle-pass { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #666; cursor: pointer; }
+
+        .unlock-btn { 
+            background: linear-gradient(45deg, #c9184a, #ff4d6d); color: #fff; 
+            border: none; padding: 15px; border-radius: 12px; font-weight: 700;
+            width: 100%; cursor: pointer; letter-spacing: 2px; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        .unlock-btn:hover { 
+            transform: translateY(-5px) scale(1.03); 
+            box-shadow: 0 10px 25px rgba(255, 77, 109, 0.5);
+            filter: brightness(1.1);
+        }
+
+        #login-error {
+            color: #ff4d6d;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            display: none;
+            font-weight: 600;
+        }
+
+        /* --- ANNIVERSARY BOX --- */
+        #anniversary-page { 
+            display: none; position: fixed; inset: 0; 
+            flex-direction: column; justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        .glass-box {
+            background: var(--glass); backdrop-filter: blur(25px);
+            padding: 50px 30px; border-radius: 40px; border: 1px solid var(--border);
+            text-align: center; width: 90%; max-width: 500px; animation: zoomIn 1s;
+        }
+
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .year-text { font-family: 'Dancing Script', cursive; font-size: 3.5rem; color: var(--primary); margin-bottom: 5px; }
+
+        .personal-quote {
+            font-family: 'Playfair Display', serif;
+            font-style: italic; font-size: 1.1rem; color: var(--text-color);
+            margin-bottom: 30px; line-height: 1.6; opacity: 0.9;
+        }
+
+        /* --- JOURNEY SECTION --- */
+        #main-content { display: none; padding: 60px 0; }
+        .timeline { position: relative; max-width: 900px; margin: 0 auto; padding: 20px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+            width: 2px; height: 100%; background: linear-gradient(transparent, var(--primary), transparent);
+        }
+
+        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 60px; position: relative; opacity: 0; transform: translateY(30px); transition: 1s; }
+        .row.show { opacity: 1; transform: translateY(0); }
+        .row:nth-child(even) { flex-direction: row-reverse; }
+
+        .card-text { width: 44%; background: var(--glass); padding: 25px; border-radius: 20px; border-bottom: 3px solid var(--primary); backdrop-filter: blur(10px); }
+        .card-img { width: 44%; border-radius: 20px; overflow: hidden; height: 220px; border: 3px solid var(--border); }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; }
+
+        .timeline-dot { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; background: #000; border: 2px solid var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); z-index: 10; box-shadow: 0 0 15px var(--primary); }
+
+        /* --- BALLOON POP PAGE STYLES --- */
+        #balloon-page { display: none; padding: 60px 0; text-align: center; min-height: 100vh; position: relative; }
+        .balloon-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; max-width: 1000px; margin: 40px auto; padding: 20px; }
+        
+        .balloon-container { position: relative; width: 260px; height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+        
+        /* Realistic Balloon Design */
+        .balloon {
+            width: 100px; height: 120px; background: linear-gradient(135deg, #ff758f, #ff4d6d);
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            position: relative; cursor: pointer; animation: sway 3s ease-in-out infinite alternate;
+            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.2), 0 10px 20px rgba(255, 77, 109, 0.3);
+            transition: transform 0.2s;
+        }
+        .balloon::before { /* Highlight reflection */
+            content: ''; position: absolute; top: 15px; left: 15px; width: 25px; height: 15px;
+            background: rgba(255,255,255,0.6); border-radius: 50%; transform: rotate(-30deg);
+        }
+        .balloon::after { /* Balloon knot */
+            content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+            border-left: 7px solid transparent; border-right: 7px solid transparent;
+            border-bottom: 8px solid #ff4d6d;
+        }
+        .balloon-string { width: 2px; height: 80px; background: rgba(255,255,255,0.4); position: absolute; bottom: -80px; left: 50%; transform: translateX(-50%); }
+
+        @keyframes sway {
+            0% { transform: translateY(0) rotate(-4deg); }
+            100% { transform: translateY(-10px) rotate(4deg); }
+        }
+
+        /* Revealed Polaroid Style Card */
+        .revealed-polaroid {
+            display: none; background: #fff; padding: 12px 12px 30px 12px;
+            border-radius: 4px; width: 240px; box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            transform: scale(0.5); opacity: 0; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: absolute; top: 10px; z-index: 5;
+        }
+        .revealed-polaroid.pop-active { display: block; transform: scale(1) rotate(calc(var(--rand-rot) * 1deg)); opacity: 1; }
+        .revealed-polaroid img { width: 100%; height: 200px; object-fit: cover; border: 1px solid #ddd; }
+        .revealed-polaroid p { color: #2b0f14; font-family: 'Dancing Script', cursive; font-size: 1.3rem; margin-top: 12px; }
+
+        /* Different colored balloons */
+        .balloon-container:nth-child(2) .balloon { background: linear-gradient(135deg, #ff8fa3, #ff758f); }
+        .balloon-container:nth-child(3) .balloon { background: linear-gradient(135deg, #c9184a, #ff4d6d); }
+        .balloon-container:nth-child(4) .balloon { background: linear-gradient(135deg, #ffb5a7, #ffcdb2); }
+        .balloon-container:nth-child(5) .balloon { background: linear-gradient(135deg, #ff4d6d, #c9184a); }
+        .balloon-container:nth-child(6) .balloon { background: linear-gradient(135deg, #ff758f, #ff8fa3); }
+
+        /* --- GALLERY AUTO SCROLL STYLES --- */
+        #gallery-page { display: none; padding: 80px 0; }
+        .gallery-container { 
+            overflow-x: auto; 
+            padding: 40px 20px; 
+            width: 100%; 
+            scrollbar-width: none;
+            scroll-behavior: auto;
+            cursor: grab;
+        }
+        .gallery-container:active { cursor: grabbing; }
+        .gallery-container::-webkit-scrollbar { display: none; }
+
+        .gallery-track { 
+            display: flex; 
+            gap: 30px; 
+            width: max-content; 
+            padding-right: 50px;
+        }
+        
+        .polaroid { 
+            background: #fff; padding: 10px 10px 35px 10px; border-radius: 5px; 
+            width: 250px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            transform: rotate(calc(var(--r) * 1deg));
+            flex-shrink: 0;
+            transition: 0.3s;
+            user-select: none;
+        }
+        .polaroid:hover { transform: rotate(0deg) scale(1.05); z-index: 5; }
+        .polaroid img { width: 100%; height: 220px; object-fit: cover; pointer-events: none; }
+        .polaroid p { color: #333; font-family: 'Dancing Script', cursive; font-size: 1.4rem; text-align: center; margin-top: 10px; }
+
+        /* --- LETTER PAGE --- */
+        #words-page { 
+            display: none; position: fixed; inset: 0; z-index: 1500;
+            background: var(--dark-luxury); flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+        }
+
+        .letter-container {
+            background: #fff; width: 100%; max-width: 650px;
+            height: 60vh; padding: 40px; border-radius: 20px;
+            box-shadow: 0 40px 100px rgba(255, 77, 109, 0.2); overflow-y: auto; position: relative;
+        }
+
+        #typing-text { font-family: 'Dancing Script', cursive; font-size: 1.3rem; line-height: 1.8; color: #2d0b0e; }
+
+        .skip-btn {
+            position: absolute; top: 15px; right: 20px;
+            background: rgba(201, 24, 74, 0.1); color: #c9184a;
+            border: 1px solid #c9184a; padding: 8px 18px; border-radius: 50px;
+            font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 100;
+            transition: 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before { left: 20px; }
+            .row { flex-direction: column !important; padding-left: 50px; }
+            .card-text, .card-img { width: 100%; margin-bottom: 20px; }
+            .timeline-dot { left: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-elements"></div>
+
+    <div class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+        <i class="fa-solid fa-moon"></i>
+    </div>
+
+    <div id="login-overlay">
+        <div class="login-card">
+            <div class="main-heart"><i class="fa-solid fa-heart"></i></div>
+            <h2>Heyy Thangoo 💗</h2>
+            <div class="input-group">
+                <input type="text" id="username" placeholder=" Enter Your Name ">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="  Enter love pass  ">
+                <i class="fa-solid fa-eye-slash toggle-pass" id="eyeIcon" onclick="togglePassword()"></i>
+            </div>
+            <button class="unlock-btn" onclick="checkLogin()">Login</button>
+            <div id="login-error">Incorrect Thangoo !</div>
+        </div>
+    </div>
+
+    <div id="anniversary-page">
+        <div class="glass-box">
+            <h1 class="year-text">Happy birthday Thangoo 💗🤌🏻 </h1>
+            <p class="personal-quote">
+              No gift can match how special you are to me. Happy Birthday, my love."
+            </p>
+            <button class="unlock-btn" style="width: auto; padding: 15px 40px;" onclick="showJourney()">Enter Our World ➔</button>
+        </div>
+    </div>
+
+    <!-- JOURNEY PAGE (NOW WITH 6 ROWS) -->
+    <div id="main-content">
+        <h1 class="year-text" style="text-align: center; margin-bottom: 50px;">Our Journey</h1>
+        <div class="timeline">
+            <div class="row"><div class="timeline-dot">1</div><div class="card-img"><img src="assets/j-1.jpg"></div><div class="card-text"><h3>"Moments"</h3><p>Moments like these are my favorite."</p></div></div>
+            <div class="row"><div class="timeline-dot">2</div><div class="card-img"><img src="assets/j-2.jpg"></div><div class="card-text"><h3>"Thangoo" </h3><p> "Ice cream melts, memories don't. 🍦❤️" </p></div></div>
+            <div class="row"><div class="timeline-dot">3</div><div class="card-img"><img src="assets/j-3.jpg"></div><div class="card-text"><h3>"Memories"</h3><p> "Tea for me, coffee for you, memories for us. ❤️"</p></div></div>
+            <div class="row"><div class="timeline-dot">4</div><div class="card-img"><img src="assets/j-4.jpg"></div><div class="card-text"><h3>"Love you"</h3><p>"Ink on our fingers, memories in our hearts. 🗳️"</p></div></div>
+            <div class="row"><div class="timeline-dot">5</div><div class="card-img"><img src="assets/j-5.jpg"></div><div class="card-text"><h3>"My worlds"</h3><p>"The moon lit up the sky, but your smile lit up my world. 🌕❤️"</p></div></div>
+            <!-- Added 6th Journey Row -->
+            <div class="row"><div class="timeline-dot">6</div><div class="card-img"><img src="assets/j-6.jpg"></div><div class="card-text"><h3>"Forever Mine"</h3><p>"A new year means new memories, and I can't wait to make them with you."</p></div></div>
+        </div>
+        <div style="text-align: center; padding: 40px 0;">
+            <button class="unlock-btn" style="width: auto; padding: 15px 50px;" onclick="showBalloons()">Surprise For You 🎈</button>
+        </div>
+    </div>
+
+    <!-- NEW BALLOON POP PAGE -->
+    <div id="balloon-page">
+        <h1 class="year-text">("SHEEBA")Pop the Balloons! 🎈</h1>
+        <p style="opacity: 0.8; margin-bottom: 20px;">Click on each balloon to reveal hidden polaroids inside!</p>
+        
+        <div class="balloon-grid">
+            <!-- Balloon 1 -->
+            <div class="balloon-container">
+                <div class="balloon" onclick="popBalloon(this, 1)">
+                    <div class="balloon-string"></div>
+                </div>
+                <div class="revealed-polaroid" id="pop-card-1" style="--rand-rot: -3">
+                    <img src="assets/b-1.jpg">
+                    <p>S – Sweetest soul I've ever known</p>
+                </div>
+            </div>
+            <!-- Balloon 2 -->
+            <div class="balloon-container">
+                <div class="balloon" onclick="popBalloon(this, 2)">
+                    <div class="balloon-string"></div>
+                </div>
+                <div class="revealed-polaroid" id="pop-card-2" style="--rand-rot: 4">
+                    <img src="assets/b-2.jpg">
+                    <p>H – Holder of my heart</p>
+                </div>
+            </div>
+            <!-- Balloon 3 -->
+            <div class="balloon-container">
+                <div class="balloon" onclick="popBalloon(this, 3)">
+                    <div class="balloon-string"></div>
+                </div>
+                <div class="revealed-polaroid" id="pop-card-3" style="--rand-rot: -2">
+                    <img src="assets/b-3.jpg">
+                    <p>E – Endless source of happiness</p>
+                </div>
+            </div>
+            <!-- Balloon 4 -->
+            <div class="balloon-container">
+                <div class="balloon" onclick="popBalloon(this, 4)">
+                    <div class="balloon-string"></div>
+                </div>
+                <div class="revealed-polaroid" id="pop-card-4" style="--rand-rot: 3">
+                    <img src="assets/b-4.jpg">
+                    <p>E – Every dream come true</p>
+                </div>
+            </div>
+            <!-- Balloon 5 -->
+            <div class="balloon-container">
+                <div class="balloon" onclick="popBalloon(this, 5)">
+                    <div class="balloon-string"></div>
+                </div>
+                <div class="revealed-polaroid" id="pop-card-5" style="--rand-rot: -4">
+                    <img src="assets/b-5.jpg">
+                    <p>B – Blessing in my life</p>
+                </div>
+            </div>
+            <!-- Balloon 6 -->
+            <div class="balloon-container">
+                <div class="balloon" onclick="popBalloon(this, 6)">
+                    <div class="balloon-string"></div>
+                </div>
+                <div class="revealed-polaroid" id="pop-card-6" style="--rand-rot: 2">
+                    <img src="assets/b-6.jpg">
+                    <p>A – Always on my mind ❤️</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; padding: 40px 0;">
+            <button class="unlock-btn" style="width: auto; padding: 15px 50px;" onclick="showGallery()">Open Memories Gallery ❤️</button>
+        </div>
+    </div>
+
+    <!-- MEMORIES GALLERY PAGE -->
+    <div id="gallery-page">
+        <h1 class="year-text" style="text-align: center;">Captured Memories</h1>
+        <p style="text-align: center; opacity: 0.6; font-size: 0.8rem;">(Swipe or Scroll to see more)</p>
+        <div class="gallery-container" id="galleryContainer">
+            <div class="gallery-track">
+                <div class="polaroid" style="--r: 2"><img src="assets/s-1.jpg"><p>"Saree today, stealing hearts every day." 💫</p></div>
+                <div class="polaroid" style="--r: -3"><img src="assets/s-2.jpg"><p>"99% cute, 1% drama, 100% mine. 😘"</p></div>
+                <div class="polaroid" style="--r: 4"><img src="assets/s-3.jpg"><p>"Some girls wear fashion. She wears confidence." ✨</p></div>
+                <div class="polaroid" style="--r: -2"><img src="assets/s-4.jpg"><p>🥰 "One look, and my whole day gets better."</p></div>
+                <div class="polaroid" style="--r: 3"><img src="assets/s-5.jpg"><p>"Every photo of her becomes my favorite photo."</p></div>
+                <div class="polaroid" style="--r: -4"><img src="assets/s-6.jpg"><p>"My partner today, tomorrow, and for all the days after."</p></div>
+                <div class="polaroid" style="--r: 2"><img src="assets/s-7.jpg"><p>"Your eyes speak a language my heart understands." ❤️</p></div>
+                <div class="polaroid" style="--r: 4"><img src="assets/s-8.jpg"><p>"Effortlessly beautiful." 😍</p></div>
+                <div class="polaroid" style="--r: -3"><img src="assets/s-9.jpg"><p>Two adorable faces in one frame</p></div>
+                <div class="polaroid" style="--r: 2"><img src="assets/s-10.jpg"><p>"Pure beauty, pure heart." 💕</p></div>
+                <div class="polaroid" style="--r: 4"><img src="assets/s-11.jpg"><p>"Effortlessly beautiful." 😍</p></div>
+                <div class="polaroid" style="--r: -3"><img src="assets/s-12.jpg"><p>🌹 "A flower may be pretty, but she makes flowers jealous."</p></div>
+            </div>
+        </div>
+        <div style="text-align: center; padding: 40px 0;">
+            <button class="unlock-btn" style="width: auto; padding: 15px 50px;" onclick="showWords()">Read My Letter ❤️</button>
+        </div>
+    </div>
+
+    <!-- LETTER PAGE -->
+    <div id="words-page">
+        <div class="letter-container" id="letterBox">
+            <button class="skip-btn" id="skipBtn" onclick="skipTyping()">SKIP <i class="fa-solid fa-forward"></i></button>
+            <div id="typing-text"></div>
+        </div>
+        <button class="unlock-btn" style="margin-top: 30px; width: auto; padding: 15px 40px;" onclick="location.reload()">Back to Start 🔄</button>
+    </div>
+
+    <script>
+        const longMessage = `Wishing you very happy Birthday My thangoo ♥️\n
+
+Today is your birthday unku pidicha mari happya irukanum nii today meet pana mudyuma nu theryala 
+But every birthday apavum nan kepan namba meet panalam nu madam than ella birthday ku busya irupinga 😏 ana intha birthday kandipa meet panuvom 😜 
+
+Nii brave and strong girl ela visyum epudi handle pananum unku nala theryum un decision elam crct irukum epavum nan ore strong womena than pathu irukan always be strong kandipa nan kuda irupan un backbone unku support pani 
+
+ithula neraya sola mudyathu so nerala solran chlo
+Love you 😍 
+
+From spending time together,
+to building a future together,
+you have become one of the most beautiful parts of my life.
+\n
+
+With love,
+Yours Always ❤️`;
+
+        let i = 0;
+        let isTyping = false;
+        let timer;
+        let scrollInterval;
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeBtn');
+            if (body.getAttribute('data-theme') === 'light') {
+                body.removeAttribute('data-theme');
+                btn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                btn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+            }
+        }
+
+        function togglePassword() {
+            const pass = document.getElementById('password');
+            const icon = document.getElementById('eyeIcon');
+            if (pass.type === "password") {
+                pass.type = "text";
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            } else {
+                pass.type = "password";
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            }
+        }
+
+        function checkLogin() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const errorDiv = document.getElementById('login-error');
+
+            if (user === "sheeba" && pass === "1320") {
+                document.getElementById('login-overlay').style.display = "none";
+                document.getElementById('anniversary-page').style.display = "flex";
+                errorDiv.style.display = "none";
+            } else { 
+                errorDiv.style.display = "block";
+            }
+        }
+
+        function showJourney() {
+            document.getElementById('anniversary-page').style.display = "none";
+            document.getElementById('main-content').style.display = "block";
+            startObserver();
+        }
+
+        // New Navigation to Balloon Page
+        function showBalloons() {
+            document.getElementById('main-content').style.display = "none";
+            document.getElementById('balloon-page').style.display = "block";
+            window.scrollTo(0, 0);
+        }
+
+        // Realistic Balloon Pop Interaction with Synthetic Sound Effect
+        function popBalloon(balloonEl, id) {
+            // Web Audio API for a sweet crisp synthetic pop sound
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } catch(e) { console.log("Audio not supported yet"); }
+
+            // Fade out balloon element instantly
+            balloonEl.style.transform = "scale(1.4)";
+            balloonEl.style.opacity = "0";
+            balloonEl.style.pointerEvents = "none";
+            
+            setTimeout(() => {
+                balloonEl.style.display = "none";
+                // Show the corresponding Polaroid card
+                const card = document.getElementById(`pop-card-${id}`);
+                card.classList.add('pop-active');
+            }, 150);
+        }
+
+        function showGallery() {
+            document.getElementById('balloon-page').style.display = "none";
+            document.getElementById('gallery-page').style.display = "block";
+            window.scrollTo(0, 0);
+            initAutoScroll();
+        }
+
+        /* --- AUTO SCROLL LOGIC --- */
+        function initAutoScroll() {
+            const container = document.getElementById('galleryContainer');
+            let scrollAmount = 0;
+            const step = 1; 
+            
+            function stepScroll() {
+                if (container.scrollLeft >= (container.scrollWidth - container.clientWidth)) {
+                    container.scrollLeft = 0; 
+                } else {
+                    container.scrollLeft += step;
+                }
+            }
+
+            scrollInterval = setInterval(stepScroll, 30); 
+
+            container.addEventListener('mouseenter', () => clearInterval(scrollInterval));
+            container.addEventListener('touchstart', () => clearInterval(scrollInterval));
+            container.addEventListener('mouseleave', () => scrollInterval = setInterval(stepScroll, 30));
+        }
+
+        function showWords() {
+            clearInterval(scrollInterval); 
+            document.getElementById('gallery-page').style.display = "none";
+            document.getElementById('words-page').style.display = "flex";
+            isTyping = true;
+            type();
+        }
+
+        function type() {
+            if (i < longMessage.length && isTyping) {
+                document.getElementById('typing-text').innerHTML += longMessage.charAt(i);
+                i++;
+                let speed = 50; 
+                if(".!".includes(longMessage.charAt(i-1))) speed = 400;
+                timer = setTimeout(type, speed);
+                document.getElementById('letterBox').scrollTop = document.getElementById('letterBox').scrollHeight;
+            } else {
+                document.getElementById('skipBtn').style.display = "none";
+            }
+        }
+
+        function skipTyping() {
+            isTyping = false;
+            clearTimeout(timer);
+            document.getElementById('typing-text').innerHTML = longMessage;
+            document.getElementById('skipBtn').style.display = "none";
+        }
+
+        function startObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('show');
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.row').forEach(row => observer.observe(row));
+        }
+
+        function initFloating() {
+            const container = document.getElementById('bg-elements');
+            const items = ['❤️', '✨', '💖', '🌸'];
+            setInterval(() => {
+                const el = document.createElement('div');
+                el.className = 'floating';
+                el.innerHTML = items[Math.floor(Math.random() * items.length)];
+                el.style.left = Math.random() * 100 + "vw";
+                el.style.fontSize = (Math.random() * 20 + 20) + "px";
+                el.style.setProperty('--duration', (Math.random() * 5 + 8) + "s");
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 12000);
+            }, 800);
+        }
+        initFloating();
+    </script>
+</body>
+</html>
